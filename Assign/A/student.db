@@ -1,0 +1,99 @@
+import sqlite3
+
+connection = sqlite3.connect("college.db")
+cursor = connection.cursor()
+
+cursor.execute("""
+CREATE TABLE IF NOT EXISTS students (
+    id INTEGER PRIMARY KEY,
+    name TEXT,
+    age INTEGER,
+    course TEXT,
+    marks REAL
+)
+""")
+
+print("Database and table created successfully.")
+
+connection.commit()
+
+students = [
+    (1, "Rahul", 20, "Python", 85),
+    (2, "Priya", 21, "Java", 72),
+    (3, "Arjun", 19, "Python", 90),
+    (4, "Sneha", 22, "C++", 68),
+    (5, "Kiran", 20, "Python", 78)
+]
+
+cursor.executemany("""
+INSERT OR IGNORE INTO students
+(id, name, age, course, marks)
+VALUES (?, ?, ?, ?, ?)
+""", students)
+
+connection.commit()
+
+print("Records inserted successfully.")
+
+cursor.execute("SELECT * FROM students")
+
+for student in cursor.fetchall():
+    print(student)
+
+    cursor.execute("SELECT name FROM students")
+
+for student in cursor.fetchall():
+    print(student[0])
+
+cursor.execute("SELECT * FROM students WHERE marks > 75")
+
+for student in cursor.fetchall():
+    print(student)
+
+cursor.execute("SELECT * FROM students WHERE course = ?", ("Python",))
+
+for student in cursor.fetchall():
+    print(student)
+
+student_id = 3
+
+cursor.execute(
+    "SELECT * FROM students WHERE id = ?",
+    (student_id,)
+)
+
+print(cursor.fetchone())
+
+student_id = 1
+new_marks = 95
+
+cursor.execute(
+    "UPDATE students SET marks = ? WHERE id = ?",
+    (new_marks, student_id)
+)
+
+connection.commit()
+
+print("Marks updated successfully.")
+
+
+
+print("Database and table created successfully.")
+
+cursor.execute(
+    "SELECT * FROM students WHERE id = ?",
+    (student_id,)
+)
+
+print(cursor.fetchone())
+
+student_id = 5
+
+cursor.execute(
+    "DELETE FROM students WHERE id = ?",
+    (student_id,)
+)
+
+connection.commit()
+
+print("Student deleted successfully.")
